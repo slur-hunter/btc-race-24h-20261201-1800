@@ -95,6 +95,9 @@ PULSE_TAKE_BPS = 40
 PULSE_STOP_BPS = 20
 PULSE_MAX_BARS = 30
 PULSE_NOTIONAL = 100 * UNIT  # $100
+# Floor (bps) for the slow average's 30-bar change the pulse requires.
+# -9999 removes the trend gate entirely.
+PULSE_FLOOR_BPS = -9999
 
 # A big trade that never moves gets cut after this many bars, freeing the
 # bot to trade again instead of sitting flat through a quiet stretch.
@@ -317,7 +320,7 @@ class RaceBot:
 
         if (self._move(3) >= PULSE_BURST_BPS
                 and self.closes[-1] > self.opens[-1]
-                and self._slow_floor(30, -9999)):
+                and self._slow_floor(30, PULSE_FLOOR_BPS)):
             total = min(PULSE_NOTIONAL, state.cash)
             if total >= MIN_BUY:
                 self.tally["pulse"] += 1
